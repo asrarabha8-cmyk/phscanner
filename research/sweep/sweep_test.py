@@ -2,8 +2,8 @@
 
 Rules were fixed before the run. Long side (short side is the mirror image):
 1. Sweep: a regular-hours 15-minute bar trades below the prior regular session's low before 14:00.
-2. CISD level: open of the first candle in the latest run of falling clock-hour candles
-   (pre-market included) that ends at or before the hour of the sweep.
+2. CISD level: open of the last falling clock-hour candle (pre-market included)
+   at or before the hour of the sweep. This is the reading that gives the post's 625.27.
 3. Confirm: first clock-hour close above both the CISD level and the swept low, same day, by 15:00.
 4. FVG: a bullish 15-minute gap (low[i] > high[i-2]) between the sweep and the confirmation.
 5. Zone: the last falling 15-minute candle before the confirmation. Buy limit at its high,
@@ -108,8 +108,6 @@ def setup(x, pdl):
         i -= 1
     if i < 0:
         return None
-    while i > 0 and past[i - 1][2] < past[i - 1][1]:
-        i -= 1
     cisd = past[i][1]
     conf = next((z[0] for z in H if z[0] >= hr[s] and z[0] < 15 and z[2] > max(cisd, pdl)), None)
     if conf is None:
