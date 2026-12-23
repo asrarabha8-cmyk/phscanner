@@ -1,0 +1,54 @@
+name: Prior-day Sweep Test
+
+on:
+  push:
+    branches: [sweep-bt]
+    paths:
+      - research/sweep/sweep_test.py
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# same group as the option test: both share one data key, so this one waits its turn
+concurrency:
+  group: convexity
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sweep-bt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet pandas numpy requests
+      # price bars stay in the Actions cache and are never committed
+      - uses: actions/cache/restore@v4
+        with:
+          path: research/sweep/cache
+          key: sweep-none
+          restore-keys: sweep-
+      - name: Run
+        env:
+          POLYGON_API_KEY: ${{ secrets.POLYGON_API_KEY }}
+          BUDGET_MIN: "300"
+        run: python -u research/sweep/sweep_test.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: research/sweep/cache
+          key: sweep-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Save results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add research/sweep/results.md research/sweep/results.json research/sweep/trades.csv
+          git diff --cached --quiet || git commit -m "Add sweep results"
+          git pull --rebase origin sweep-bt && git push origin HEAD:sweep-bt
