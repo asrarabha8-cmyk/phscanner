@@ -3,7 +3,7 @@
 Run 2026-12-24, bars 2024-12-30 to 2026-12-23.
 Signals: authorized 149, momentum 363, unique 417.
 Check against real TradingView alerts: 18 of 20 momentum alerts reproduced.
-Requests this run: 585, status codes {200: 585}.
+Requests this run: 975, status codes {200: 975}.
 
 | Set | Arm | Exit | Period | N | Win | Avg return | 95% range | Median | Avg without best 5% | $ per 1 contract |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -31,41 +31,41 @@ Requests this run: 585, status codes {200: 585}.
 | authorized | swing_atm | hold | dev | 95 | 34% | -11.6% | -30..10% | -49% | -28.6% | -10676$ |
 | authorized | swing_atm | hold | test | 43 | 28% | -35.2% | -56..-10% | -74% | -47.7% | -15121$ |
 | authorized | swing_atm | hold | all | 138 | 32% | -18.9% | -34..-2% | -55% | -34.6% | -25797$ |
-| momentum | near | ladder | dev | 65 | 28% | -16.9% | -43..11% | -100% | -30.3% | -1554$ |
-| momentum | near | ladder | test | 30 | 40% | 3.1% | -43..51% | -100% | -13.1% | 663$ |
-| momentum | near | ladder | all | 95 | 32% | -10.5% | -35..14% | -100% | -25.0% | -891$ |
-| momentum | near | hold | dev | 65 | 23% | -20.6% | -58..25% | -100% | -51.0% | -300$ |
-| momentum | near | hold | test | 30 | 33% | 27.8% | -38..101% | -100% | -3.0% | 2166$ |
-| momentum | near | hold | all | 95 | 26% | -5.3% | -40..34% | -100% | -36.4% | 1866$ |
-| momentum | cheap | ladder | dev | 64 | 19% | -35.4% | -62..-5% | -100% | -52.3% | -400$ |
-| momentum | cheap | ladder | test | 30 | 27% | 0.7% | -49..56% | -100% | -21.4% | 90$ |
-| momentum | cheap | ladder | all | 94 | 21% | -23.9% | -50..3% | -100% | -42.6% | -310$ |
-| momentum | cheap | hold | dev | 64 | 3% | -0.2% | -100..189% | -100% | -100.0% | 348$ |
-| momentum | cheap | hold | test | 30 | 7% | -37.7% | -100..68% | -100% | -97.0% | -233$ |
-| momentum | cheap | hold | all | 94 | 4% | -12.2% | -95..129% | -100% | -99.6% | 115$ |
-| momentum | swing | managed | dev | 32 | 31% | -8.1% | -32..17% | -53% | -15.2% | -515$ |
-| momentum | swing | managed | test | 13 | 23% | -21.0% | -56..16% | -55% | -31.0% | -372$ |
-| momentum | swing | managed | all | 45 | 29% | -11.8% | -32..9% | -54% | -17.0% | -887$ |
-| momentum | swing | hold | dev | 32 | 25% | 24.8% | -43..103% | -84% | -16.4% | 1547$ |
-| momentum | swing | hold | test | 13 | 8% | -15.9% | -98..139% | -99% | -90.6% | -161$ |
-| momentum | swing | hold | all | 45 | 20% | 13.0% | -47..80% | -86% | -23.0% | 1385$ |
-| momentum | swing_atm | managed | dev | 64 | 28% | -12.3% | -28..4% | -52% | -17.8% | -6246$ |
-| momentum | swing_atm | managed | test | 24 | 29% | -10.9% | -36..17% | -52% | -15.7% | -3032$ |
-| momentum | swing_atm | managed | all | 88 | 28% | -11.9% | -25..2% | -52% | -17.2% | -9278$ |
-| momentum | swing_atm | hold | dev | 64 | 33% | -6.0% | -30..23% | -48% | -24.8% | -4518$ |
-| momentum | swing_atm | hold | test | 24 | 29% | -37.2% | -63..-5% | -74% | -48.9% | -8790$ |
-| momentum | swing_atm | hold | all | 88 | 32% | -14.5% | -35..8% | -52% | -31.4% | -13309$ |
+| momentum | near | ladder | dev | 244 | 27% | -20.8% | -34..-7% | -100% | -35.3% | -8553$ |
+| momentum | near | ladder | test | 118 | 30% | -3.4% | -26..20% | -100% | -19.2% | 914$ |
+| momentum | near | ladder | all | 362 | 28% | -15.1% | -27..-3% | -100% | -30.5% | -7639$ |
+| momentum | near | hold | dev | 244 | 22% | -18.7% | -43..10% | -100% | -57.5% | -9204$ |
+| momentum | near | hold | test | 118 | 26% | 25.8% | -17..74% | -100% | -17.3% | 5933$ |
+| momentum | near | hold | all | 362 | 23% | -4.2% | -27..20% | -100% | -45.9% | -3272$ |
+| momentum | cheap | ladder | dev | 240 | 17% | -39.4% | -52..-26% | -100% | -57.4% | -1590$ |
+| momentum | cheap | ladder | test | 114 | 22% | -16.0% | -40..11% | -100% | -34.0% | -302$ |
+| momentum | cheap | ladder | all | 354 | 18% | -31.9% | -44..-19% | -100% | -50.0% | -1892$ |
+| momentum | cheap | hold | dev | 240 | 4% | -38.8% | -86..26% | -100% | -100.0% | -1405$ |
+| momentum | cheap | hold | test | 114 | 8% | 104.2% | -49..310% | -100% | -91.0% | 709$ |
+| momentum | cheap | hold | all | 354 | 5% | 7.3% | -55..86% | -100% | -99.1% | -696$ |
+| momentum | swing | managed | dev | 134 | 29% | -11.5% | -23..1% | -53% | -17.6% | -2797$ |
+| momentum | swing | managed | test | 52 | 17% | -29.0% | -44..-12% | -54% | -36.8% | -2515$ |
+| momentum | swing | managed | all | 186 | 26% | -16.4% | -26..-6% | -53% | -22.3% | -5312$ |
+| momentum | swing | hold | dev | 134 | 21% | 6.4% | -28..49% | -85% | -38.8% | 61$ |
+| momentum | swing | hold | test | 52 | 12% | -38.6% | -81..14% | -99% | -76.1% | -2727$ |
+| momentum | swing | hold | all | 186 | 18% | -6.2% | -35..29% | -91% | -46.9% | -2665$ |
+| momentum | swing_atm | managed | dev | 237 | 32% | -9.7% | -18..-1% | -51% | -15.5% | -18701$ |
+| momentum | swing_atm | managed | test | 101 | 24% | -19.2% | -30..-7% | -51% | -25.4% | -19132$ |
+| momentum | swing_atm | managed | all | 338 | 30% | -12.5% | -19..-6% | -51% | -18.5% | -37833$ |
+| momentum | swing_atm | hold | dev | 237 | 35% | -6.0% | -18..8% | -40% | -22.7% | -10517$ |
+| momentum | swing_atm | hold | test | 101 | 29% | -31.0% | -45..-15% | -66% | -43.1% | -32477$ |
+| momentum | swing_atm | hold | all | 338 | 33% | -13.4% | -23..-3% | -46% | -28.9% | -42994$ |
 
 ## Contract facts
 
-- near: median price 1.41, reached 2x 40%, 4x 15%, 10x 1%, median distance 0.46%
-- cheap: median price 0.20, reached 2x 30%, 4x 18%, 10x 9%, median distance 1.35%
-- swing: median price 1.71, reached 2x 32%, 4x 13%, 10x 3%, median distance 3.28%
-- swing_atm: median price 9.59, reached 2x 27%, 4x 3%, 10x 0%, median distance 0.04%
-- near strikes priced inside 0.05-0.35: 8 of 149
-- cheap strikes touched on expiry day: 12%
+- near: median price 1.42, reached 2x 40%, 4x 15%, 10x 2%, median distance 0.49%
+- cheap: median price 0.18, reached 2x 34%, 4x 18%, 10x 7%, median distance 1.48%
+- swing: median price 1.73, reached 2x 33%, 4x 13%, 10x 4%, median distance 3.39%
+- swing_atm: median price 9.80, reached 2x 26%, 4x 4%, 10x 0%, median distance 0.04%
+- near strikes priced inside 0.05-0.35: 26 of 416
+- cheap strikes touched on expiry day: 11%
 
-Skipped: {"swing": {"no contract in price band": 68}, "cheap": {"no contract in price band": 3}, "swing_atm": {"no trade at entry": 6}}
+Skipped: {"swing": {"no contract in price band": 189}, "cheap": {"no contract in price band": 10}, "swing_atm": {"no trade at entry": 18}}
 
 ## Verdicts (16 variants, so one pass alone is weak evidence)
 
