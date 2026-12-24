@@ -1,7 +1,9 @@
 """Convexity Sniper on SPY with real option prices: near strike, cheap far strike, swing.
 
-Rules were fixed before the run.
-Signal: the ConvexitySniper rules on 5-minute SPY bars (regular hours), signal at bar close,
+Rules were fixed before the run. A first run used regular hours only and is kept as results_rth_only.md;
+only that input was corrected, no rule, arm, exit or pass condition changed.
+Signal: the ConvexitySniper rules on 5-minute SPY bars, signal at bar close. Indicators use
+extended hours, as the live alerts do (18 of 20 real alerts matched; regular hours only: 5 of 20),
 first signal per direction per day. Two sets: "authorized" (extension <= 0.45 ATR) and
 "momentum" (authorized or NO CHASE).
 Arms, all bought at the option's first 5-minute open within 10 minutes of the signal:
@@ -59,7 +61,7 @@ def vwap(b):
 
 
 def signals(b):
-    """b: regular-hours 5-minute bars with dt, open..volume, mins, day."""
+    """b: 5-minute bars, extended hours included, with dt, open..volume, mins, day."""
     b = b.reset_index(drop=True).copy()
     c = b["close"]
     e9, e15, vw = ema(c, 9), ema(c, 15), vwap(b)
@@ -394,8 +396,11 @@ def main():
     if not key:
         raise SystemExit("POLYGON_API_KEY is missing")
     bt.SYMBOL, bt.YEARS = "SPY", 2
-    bars = bt.rth_only(bt.fetch_bars(5, key))
-    raw = signals(bars)
+    full = bt.fetch_bars(5, key)
+    bars = bt.rth_only(full)
+    full["mins"] = full["dt"].dt.hour * 60 + full["dt"].dt.minute
+    full["day"] = full["dt"].dt.date
+    raw = signals(full[full["mins"].between(240, 1195)])
     sig = pick(raw)
     info = [f"Run {date.today()}, bars {bars['day'].min()} to {bars['day'].max()}.",
             f"Signals: authorized {int(sig['set_a'].sum())}, momentum {int(sig['set_m'].sum())}, unique {len(sig)}."]
