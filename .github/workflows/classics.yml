@@ -2,7 +2,7 @@ name: Classic book setups
 on:
   push:
     branches: [classics-bt]
-    paths: [research/classics/stocks_test.py]
+    paths: [research/classics/etf_test.py]
 permissions:
   contents: write
 jobs:
@@ -14,10 +14,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -q yfinance pandas numpy requests
-      - run: python -u research/classics/stocks_test.py
+      - run: python -u research/classics/etf_test.py
         env:
           POLYGON_API_KEY: ${{ secrets.POLYGON_API_KEY }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add research/classics/stocks.md research/classics/stocks_contracts.csv && git commit -m "Add classics results" && git push origin HEAD:classics-bt
+          git add research/classics/etf.md research/classics/etf_contracts.csv && git commit -m "Add classics results" && git push origin HEAD:classics-bt
