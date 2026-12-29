@@ -2,7 +2,7 @@ name: Classic book setups
 on:
   push:
     branches: [classics-bt]
-    paths: [research/classics/trama_test.py]
+    paths: [research/classics/discover.py]
 permissions:
   contents: write
 jobs:
@@ -14,10 +14,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -q yfinance pandas numpy requests
-      - run: python -u research/classics/trama_test.py
+      - uses: actions/cache/restore@v4
+        with: {path: research/classics/chain.pkl, key: chain-none, restore-keys: chain-}
+      - run: python -u research/classics/discover.py
         env:
           POLYGON_API_KEY: ${{ secrets.POLYGON_API_KEY }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: research/classics/chain.pkl, key: "chain-${{ github.run_id }}"}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add research/classics/trama.md && git commit -m "Add classics results" && git push origin HEAD:classics-bt
+          git add research/classics/discover.md && git commit -m "Add contract search results" && git pull -q --rebase origin classics-bt && git push origin HEAD:classics-bt
