@@ -37,7 +37,7 @@ def p5(s):
     u=[];a=start
     while a<end: b=min(a+pd.Timedelta(days=60),end); u.append(bars(s,a.date(),b.date())); a=b+pd.Timedelta(days=1)
     d=pd.concat([z for z in u if len(z)]); return d[~d.index.duplicated()].between_time('09:30','15:59')
-B=['SPY','QQQ','BTC-USD']; M=['# Video strategy: trendline break + TRAMA + RSI','','| Bars | Group | Side | Trades | Win | Avg % | Random same length % | Difference | 95% low | 95% high | Median hold (bars) | Avg worst dip % | Worst trade % |','|'+'---|'*13]
+BM=['SPY','QQQ','BTC-USD']; M=['# Video strategy: trendline break + TRAMA + RSI','','| Bars | Group | Side | Trades | Win | Avg % | Random same length % | Difference | 95% low | 95% high | Median hold (bars) | Avg worst dip % | Worst trade % |','|'+'---|'*13]
 def add(tf,g,E):
     for sd,nm in((1,'long'),(-1,'short'),(0,'both')):
         z=[(a,b) for a,b in E if sd in(0,a[0])]
@@ -45,9 +45,9 @@ def add(tf,g,E):
         x=np.array([a[1] for a,_ in z]); q=np.array([b[1] for _,b in z]); df=x-q; ci=np.percentile([G.choice(df,len(df)).mean() for _ in range(4000)],[2.5,97.5])
         M.append(f"| {tf} | {g} | {nm} | {len(x)} | {100*(x>0).mean():.0f}% | {x.mean():.2f} | {q.mean():.2f} | {df.mean():.2f} | {ci[0]:.2f} | {ci[1]:.2f} | {np.median([a[3] for a,_ in z]):.0f} | {np.mean([a[2] for a,_ in z]):.1f} | {x.min():.0f} |")
 al=[]
-for s in B+SY:
+for s in BM+SY:
     R,Q=run(yf_(s,start='2003-01-01')); E=list(zip(R,Q)); 
-    if s in B: add('Daily',s,E)
+    if s in BM: add('Daily',s,E)
     else: al+=E
 add('Daily','40 companies',al)
 for tf in('1h','5m'):
