@@ -26,8 +26,13 @@ def one(z):
     if not both: return 'no strikes'
     k0=min(both,key=lambda k:abs(k-S)); a,b=intra(ks['call'][k0],d,d),intra(ks['put'][k0],d,d)
     if a.empty or b.empty: return 'no trade in a leg'
-    # remove intrinsic of the off-centre strike from the straddle
-    sd=max(a.iloc[0]+b.iloc[0]-abs(S-k0),.1)/(.8*S)
+    # correction after run 1: solve the off-centre straddle for sd (normal model); run 1 subtracted |S-K|, which made sd too small
+    m=abs(S-k0); v=a.iloc[0]+b.iloc[0]; lo,hi=1e-4*S,2*S
+    st=lambda q: 2*q*math.exp(-.5*(m/q)**2)/math.sqrt(2*math.pi)+m*math.erf(m/q/math.sqrt(2))
+    if v<=m*1.02: return 'bad prices'
+    for _ in range(60):
+        c=(lo+hi)/2; lo,hi=(c,hi) if st(c)<v else (lo,c)
+    sd=lo/S
     near=lambda cp,x,f:min([k for k in ks[cp] if f(k)] or [None],key=lambda k:abs(k-x) if k else 0)
     ps=near('put',S*math.exp(-.84*sd),lambda k:k<S); cs=near('call',S*math.exp(.84*sd),lambda k:k>S)
     if ps is None or cs is None: return 'no strikes'
