@@ -25,7 +25,7 @@ exec(src)
 
 def pnl(r,t):
     cr=r['cr']; f=.0065*r['legs']; k=np.nonzero(r['cost']<=cr*(1-t))[0] if t else []
-    if len(k): c=max(cr*(1-t),0); return 100*(cr-c-2*f),r['D'].index(r['when'][k[0]])
+    if len(k): c=max(cr*(1-t),0); return 100*(cr-c-2*f),sum(x<=r['when'][k[0]] for x in r['D'])-1
     return 100*(cr-r['v']-f-(f+.02*r['legs'] if r['v']>0 else 0)),len(r['D'])-1
 def ci(x,b=16):
     x=np.array(x); n=len(x); b=min(b,max(1,n//3)); z=[np.concatenate([x[i:i+b] for i in G.integers(0,n-b+1,n//b+1)])[:n].mean() for _ in range(4000)]; return np.percentile(z,[2.5,97.5])
@@ -40,15 +40,43 @@ for s in('SPY','QQQ'):
         with ThreadPoolExecutor(12) as ex: R=[r for r in ex.map(one,[(s,d,dte,px) for d in wk]) if r]
         A+=R; print(s,dte,len(R),min((r['d'] for r in R),default=None),flush=True)
 M=['# Target exits under strict fills','','| Days | Trade | Target | Period | Trades | Target filled | Win | Avg credit | Max loss | Avg $ | 95% low | 95% high | Avg win | Avg loss | Worst | Max DD | Sessions held | Hold to the end $ |','|'+'---|'*18]
-old=pd.Timestamp('2025-01-01').date(); V=[(x,nm,.5) for x in(7,14,30,45) for nm in('put spread','iron condor')]+[(30,'put spread',.9),(45,'put spread',.75)]
+old=pd.Timestamp('2026-01-01').date(); V=[(x,nm,.5) for x in(7,14,30,45) for nm in('put spread','iron condor')]+[(30,'put spread',.9),(45,'put spread',.75)]
 def line(lab,x0,nm,t,R):
     if len(R)<15: return
     p=np.array([pnl(r,t) for r in R]); x=p[:,0]; lo,hi=ci(x); w,l=x[x>0],x[x<=0]; cu=np.r_[0,x.cumsum()]; hit=np.mean([bool((r['cost']<=r['cr']*(1-t)).any()) for r in R])
     M.append(f"| {x0} | {nm} | {t:.0%} | {lab} | {len(x)} | {100*hit:.0f}% | {100*(x>0).mean():.0f}% | {100*np.mean([r['cr'] for r in R]):.0f} | {100*np.mean([r['w']-r['cr'] for r in R]):.0f} | {x.mean():.1f} | {lo:.1f} | {hi:.1f} | {w.mean() if len(w) else 0:.0f} | {l.mean() if len(l) else 0:.0f} | {x.min():.0f} | {(np.maximum.accumulate(cu)-cu).max():.0f} | {p[:,1].mean():.0f} | {np.mean([pnl(r,None)[0] for r in R]):.1f} |")
 for x0,nm,t in V:
     R=[(r['d'],r[nm]) for r in sorted(A,key=lambda r:(r['d'],r['s'])) if r['dte']==x0 and nm in r]
-    line('before 2025',x0,nm,t,[r for d,r in R if d<old]); line('2025 on',x0,nm,t,[r for d,r in R if d>=old])
+    line('2025',x0,nm,t,[r for d,r in R if d<old]); line('2026',x0,nm,t,[r for d,r in R if d>=old])
 M+=['','## By year, average $ (trades)','','| Days | Trade | Target | '+' | '.join(str(y) for y in range(2021,2027))+' |','|'+'---|'*9]
 for x0,nm,t in V:
     R=[(r['d'].year,pnl(r[nm],t)[0]) for r in A if r['dte']==x0 and nm in r]; M.append(f"| {x0} | {nm} | {t:.0%} | "+' | '.join((lambda z:f'{np.mean(z):.0f} ({len(z)})' if z else '-')([p for y0,p in R if y0==y]) for y in range(2021,2027))+' |')
+# --- older years with model prices
+def Nc(x): return .5*(1+math.erf(x/2**.5))
+def opt(S,K,v,t,cp):
+    if t<=0: return max((S-K)*(1 if cp=='c' else -1),0)
+    a=v*math.sqrt(t); d1=(math.log(S/K)+.5*v*v*t)/a; c=S*Nc(d1)-K*Nc(d1-a); return c if cp=='c' else c-S+K
+def yget(t,adj):
+    z=yf.download(t,start='1993-01-01',auto_adjust=adj,progress=False); z.columns=[c[0] if isinstance(c,tuple) else c for c in z.columns]; return z.Close.dropna()
+C=yget('SPY',False); vx=(yget('^VIX',False)/100).reindex(C.index).ffill(); mon=pd.Series(range(len(C)),index=C.index).groupby(C.index.to_period('W')).first().tolist(); cv=C.values; vv=vx.values
+M+=['','## SPY since 1993 with model prices (Black-Scholes at VIX, no skew, daily closes, wing = 0.75% of price; $ scaled to a $5-wide spread)','','| Days | Trade | Exit | Period | Trades | Win | Avg $ | Avg win | Avg loss | Worst | Max DD |','|'+'---|'*11]
+for x0 in(7,14,30,45):
+    for nm in('put spread','iron condor'):
+        for t in(.5,None):
+            R=[]
+            for i in mon:
+                j=int(C.index.searchsorted(C.index[i]+pd.Timedelta(days=x0)))
+                if j>=len(cv): continue
+                S,v=cv[i],vv[i]; T=x0/365; a=.84*v*math.sqrt(T); w=.0075*S; kp,kc=S*math.exp(-a),S*math.exp(a)
+                f=lambda S,v,T:opt(S,kp,v,T,'p')-opt(S,kp-w,v,T,'p')+((opt(S,kc,v,T,'c')-opt(S,kc+w,v,T,'c')) if nm!='put spread' else 0)
+                cr=f(S,v,T); g=None
+                if t:
+                    for m in range(i+1,j):
+                        z=f(cv[m],vv[m],max((x0-(C.index[m]-C.index[i]).days)/365,1e-6))
+                        if z<=cr*(1-t): g=cr-z; break
+                if g is None: g=cr-f(cv[j],vv[j],0)
+                n=2 if nm=='put spread' else 4; R.append((C.index[i].year,g/w*500-n*3.3))
+            for lab,a_,b_ in(('1993-1999',1993,1999),('2000-2009',2000,2009),('2010-2019',2010,2019),('2020',2020,2020),('2021',2021,2021),('2022',2022,2022),('2023-2024',2023,2024),('2025-2026',2025,2026),('all',1993,2026)):
+                x=np.array([p for y,p in R if a_<=y<=b_]); cu=np.r_[0,x.cumsum()]; w1,l1=x[x>0],x[x<=0]
+                M.append(f"| {x0} | {nm} | {'50%' if t else 'hold'} | {lab} | {len(x)} | {100*(x>0).mean():.0f}% | {x.mean():.1f} | {w1.mean():.0f} | {l1.mean() if len(l1) else 0:.0f} | {x.min():.0f} | {(np.maximum.accumulate(cu)-cu).max():.0f} |")
 open('research/classics/strict.md','w').write('\n'.join(M)); print('\n'.join(M))
