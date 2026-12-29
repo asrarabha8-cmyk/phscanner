@@ -2,20 +2,22 @@ name: Classic book setups
 on:
   push:
     branches: [classics-bt]
-    paths: [research/classics/*.py]
+    paths: [research/classics/contracts_test.py]
 permissions:
   contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install -q yfinance pandas numpy
-      - run: python -u research/classics/classics_test.py
+      - run: pip install -q yfinance pandas numpy requests
+      - run: python -u research/classics/contracts_test.py
+        env:
+          POLYGON_API_KEY: ${{ secrets.POLYGON_API_KEY }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add research/classics/results.md && git commit -m "Add classics results" && git push origin HEAD:classics-bt
+          git add research/classics/contracts.md research/classics/contracts_trades.csv && git commit -m "Add classics results" && git push origin HEAD:classics-bt
