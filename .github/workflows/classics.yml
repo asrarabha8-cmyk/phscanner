@@ -2,7 +2,7 @@ name: Classic book setups
 on:
   push:
     branches: [classics-bt]
-    paths: [research/classics/excursion_test.py]
+    paths: [research/classics/strict_test.py]
 permissions:
   contents: write
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - run: pip install -q yfinance pandas numpy requests
       - uses: actions/cache/restore@v4
         with: {path: research/classics/chain.pkl, key: chain-none, restore-keys: chain-}
-      - run: python -u research/classics/excursion_test.py
+      - run: python -u research/classics/strict_test.py
         env:
           POLYGON_API_KEY: ${{ secrets.POLYGON_API_KEY }}
       - uses: actions/cache/save@v4
@@ -25,4 +25,4 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add research/classics/excursion.md && git commit -m "Add contract search results" && git pull -q --rebase origin classics-bt && git push origin HEAD:classics-bt
+          git add research/classics/strict.md && git commit -m "Add contract search results" && git pull -q --rebase origin classics-bt && git push origin HEAD:classics-bt
