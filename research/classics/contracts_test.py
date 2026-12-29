@@ -4,13 +4,13 @@ Contracts: expiring the next session (1DTE) and the second session (2DTE). Exits
 15:50 bar open, second close 15:50 bar open (2DTE only); minus $0.02 and $1.30 commission per contract. No stop.
 PASS: average > 0 with bootstrap 95% low > 0, both halves positive, positive without the best 5% of trades."""
 import os,time,json,numpy as np,pandas as pd,requests,yfinance as yf
-KEY=os.environ['POLYGON_API_KEY']; S=requests.Session(); NY='America/New_York'; last=[0]
+KEY=os.environ['POLYGON_API_KEY'].strip(); S=requests.Session(); NY='America/New_York'; last=[0]
 def bars(t,a,b):
     out=[]; url=f'https://api.polygon.io/v2/aggs/ticker/{t}/range/5/minute/{a}/{b}?adjusted=false&sort=asc&limit=50000'
     while url:
-        for k in range(8):
+        for k in range(12):
             r=S.get(url,params={'apiKey':KEY},timeout=60)
-            if r.status_code==429: time.sleep(15); continue
+            if r.status_code==429: time.sleep(20); continue
             break
         j=r.json()
         if r.status_code!=200: print('ERR',r.status_code,t,str(j)[:120]); return pd.DataFrame()
@@ -31,7 +31,7 @@ for s in('SPY','QQQ'):
         if D not in p50.index: continue          # early closes are skipped too
         z=c.iloc[:i+1].copy(); z.iloc[-1]=p50[D]; x=z.diff(); up,dn=wild(x.clip(lower=0),2).iloc[-1],wild(-x.clip(upper=0),2).iloc[-1]; rsi=100*up/(up+dn)
         px=z.iloc[-1]; bull=px>z.iloc[-200:].mean(); sig={'RSI2<10':bull and rsi<10,'Double 7':bull and px<=z.iloc[-7:].min(),'3 lower closes':bull and (x.iloc[-3:]<0).all(),'Turnaround Tuesday':D.weekday()==0 and x.iloc[-1]<0}
-        rnd=(i%5==0)                                # plain comparison days: every fifth session
+        rnd=(i%10==0)                                # plain comparison days: every tenth session
         if not any(sig.values()) and not rnd: continue
         for n in(1,2):
             X=days[i+n]; k=round(px); t=f"O:{s}{X:%y%m%d}C{int(k*1000):08d}"; o=bars(t,D,X)
@@ -47,8 +47,8 @@ for s in('SPY','QQQ'):
 df=pd.DataFrame(rows); df.to_csv('research/classics/contracts_trades.csv',index=False)
 g=np.random.default_rng(3); M=['# Classic dip setups with real call contracts','',f"{df.date.min()} to {df.date.max()}. Missing contracts: {int(df.miss.sum())} of {len(df)}. $ per one contract after costs.",'','| Setup | Symbol | Contract | Exit | Trades | Win | Avg $ | Low 95% | Total $ | Avg % | Half 1 | Half 2 | Without best 5% | Max DD | Avg price $ | Verdict |','|'+'---|'*16]
 df=df[(df.miss==0)&df.e.notna()].copy()
-df['Any of the four']=df[['RSI2<10','Double 7','3 lower closes','Turnaround Tuesday']].any(axis=1); df['Every fifth day (comparison)']=df.rnd
-for k in['Any of the four','RSI2<10','Double 7','3 lower closes','Turnaround Tuesday','Every fifth day (comparison)']:
+df['Any of the four']=df[['RSI2<10','Double 7','3 lower closes','Turnaround Tuesday']].any(axis=1); df['Every tenth day (comparison)']=df.rnd
+for k in['Any of the four','RSI2<10','Double 7','3 lower closes','Turnaround Tuesday','Every tenth day (comparison)']:
     for s in('SPY','QQQ'):
         for n,E in((1,('next open','next close')),(2,('next open','next close','second close'))):
             for ex in E:
