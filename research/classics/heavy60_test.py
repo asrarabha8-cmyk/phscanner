@@ -96,4 +96,30 @@ for s in Q+W+X:
         p=np.array([pnl(r,'hold') for r in no if r['s']==s and r['dte']==dte]); c.append(f'{len(p)} / {100*(p>0).mean():.0f}% / {p.mean():.0f}' if len(p) else '-')
     M.append(f'| {s} | '+' | '.join(c)+' |')
 M+=['',f'Skipped (quiet?, days): {miss}','',f"Earnings dates found: { {s:len(v or []) for s,v in ern.items()} }"]
+# --- robustness of the one cell that passed (quiet, strict prices, no earnings, hold). No rule changed.
+def ci9(R,p,b=9):
+    a=pd.Series(p,index=[pd.Timestamp(r['d']).to_period('W').ordinal for r in R]).groupby(level=0).agg(['sum','count']); a=a.reindex(range(a.index.min(),a.index.max()+1),fill_value=0).values; n=len(a); o=[]
+    for _ in range(6000):
+        q=np.concatenate([a[i:i+b] for i in G.integers(0,n-b+1,n//b+1)])[:n]
+        if q[:,1].sum(): o.append(q[:,0].sum()/q[:,1].sum())
+    return np.percentile(o,[2.5,97.5])
+R0=[r for r in A if r['strict'] and r['ern'] is not True and r['s'] in Q]; P0=np.array([pnl(r,'hold') for r in R0])
+M+=['','## Robustness: quiet, strict, no earnings, hold','']
+for b in(4,9,13): M.append(f'- 95% range with blocks of {b} weeks: {ci9(R0,P0,b).round(1).tolist()}')
+sy=sorted({r['s'] for r in R0}); sm=np.array([P0[[r['s']==x for r in R0]].mean() for x in sy]); 
+M.append('- By stock (trades, win, avg $): '+'; '.join(f"{x} {sum(r['s']==x for r in R0)}, {100*(P0[[r['s']==x for r in R0]]>0).mean():.0f}%, {m:.0f}" for x,m in zip(sy,sm)))
+M.append('- Average without each stock: '+'; '.join(f"{x} {P0[[r['s']!=x for r in R0]].mean():.0f}" for x in sy))
+o=[]
+for _ in range(6000): o.append(np.concatenate([P0[[r['s']==x for r in R0]] for x in G.choice(sy,len(sy))]).mean())
+M.append(f'- 95% range resampling stocks: {np.percentile(o,[2.5,97.5]).round(1).tolist()}')
+qk=pd.Series(P0).groupby([str(pd.Timestamp(r['d']).to_period('Q')) for r in R0]).agg(['count','mean',lambda x:(x>0).mean()]); M.append('- By entry quarter (trades, avg $, win): '+'; '.join(f'{k} {int(v.iloc[0])}, {v.iloc[1]:.0f}, {100*v.iloc[2]:.0f}%' for k,v in qk.iterrows()))
+# one trade at a time per stock, no overlap
+last={}; pick=[]
+for r,x in sorted(zip(R0,P0),key=lambda z:z[0]['d']):
+    if r['s'] in last and r['d']<=last[r['s']]: continue
+    last[r['s']]=r['E']; pick.append((r['E'],x,r['w']-r['cr']))
+q=np.array([x for _,x,_ in sorted(pick)]); cu=np.r_[0,q.cumsum()]
+M.append(f'- No overlap inside a stock: {len(q)} trades, win {100*(q>0).mean():.0f}%, avg {q.mean():.0f}, total {q.sum():.0f}, worst {q.min():.0f}, max drawdown {(np.maximum.accumulate(cu)-cu).max():.0f}, t {q.mean()/q.std(ddof=1)*len(q)**.5:.2f}')
+M.append(f"- Move ratio in this cell {np.mean([r['mv'] for r in R0]):.2f}; closed outside {100*np.mean([r['out'] for r in R0]):.0f}%; with earnings inside: "+(lambda Z:f"{len(Z)} trades, avg {np.mean([pnl(r,'hold') for r in Z]):.0f}, ratio {np.mean([r['mv'] for r in Z]):.2f}")([r for r in A if r['strict'] and r['ern'] and r['s'] in Q]))
+M.append(f"- Days to expiry in this cell: mean {np.mean([(r['E']-r['d']).days for r in R0]):.0f}")
 open('research/classics/heavy60.md','w').write('\n'.join(M)); print('\n'.join(M))
