@@ -123,3 +123,4 @@ M.append(f'- No overlap inside a stock: {len(q)} trades, win {100*(q>0).mean():.
 M.append(f"- Move ratio in this cell {np.mean([r['mv'] for r in R0]):.2f}; closed outside {100*np.mean([r['out'] for r in R0]):.0f}%; with earnings inside: "+(lambda Z:f"{len(Z)} trades, avg {np.mean([pnl(r,'hold') for r in Z]):.0f}, ratio {np.mean([r['mv'] for r in Z]):.2f}")([r for r in A if r['strict'] and r['ern'] and r['s'] in Q]))
 M.append(f"- Days to expiry in this cell: mean {np.mean([(r['E']-r['d']).days for r in R0]):.0f}")
 open('research/classics/heavy60.md','w').write('\n'.join(M)); print('\n'.join(M))
+# rerun 2026-12-30: right dates for recent daily stock bars

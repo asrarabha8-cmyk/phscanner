@@ -10,7 +10,7 @@ src=open('research/classics/stocks_test.py').read(); exec(src[src.index('import 
 end=pd.Timestamp.now(NY).normalize().tz_localize(None)-pd.Timedelta(days=1); start=end-pd.DateOffset(years=2)+pd.Timedelta(days=3); G=np.random.default_rng(4)
 def day(t,a,b):
     r=api(f'{B}/v2/aggs/ticker/{t}/range/1/day/{a}/{b}',adjusted='false',sort='asc',limit=5000).get('results') or []
-    return pd.Series({pd.Timestamp(x['t'],unit='ms',tz='UTC').tz_convert(NY).date():x['c'] for x in r},dtype=float)
+    return pd.Series({pd.Timestamp(x['t'],unit='ms',tz='UTC').date():x['c'] for x in r},dtype=float)
 def one(z):
     s,d,dte,px=z; S=px[d]; t=pd.Timestamp(d)
     def ref(cp,**q): 
