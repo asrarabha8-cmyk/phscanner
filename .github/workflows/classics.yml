@@ -2,7 +2,7 @@ name: Classic book setups
 on:
   push:
     branches: [classics-bt]
-    paths: [research/classics/nvda2_test.py]
+    paths: [research/classics/nvda3_test.py]
 permissions:
   contents: write
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - run: pip install -q yfinance pandas numpy requests lxml scipy
       - uses: actions/cache/restore@v4
         with: {path: research/classics/chain.pkl, key: chain-none, restore-keys: chain-}
-      - run: python -u research/classics/nvda2_test.py
+      - run: python -u research/classics/nvda3_test.py
         env:
           POLYGON_API_KEY: ${{ secrets.POLYGON_API_KEY }}
       - uses: actions/cache/save@v4
@@ -25,4 +25,4 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add research/classics/nvda2.md && git commit -m "Add contract search results" && git pull -q --rebase origin classics-bt && git push origin HEAD:classics-bt
+          git add research/classics/nvda3.md && git commit -m "Add contract search results" && git pull -q --rebase origin classics-bt && git push origin HEAD:classics-bt
